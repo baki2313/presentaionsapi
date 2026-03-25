@@ -1,0 +1,3257 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800&family=Open+Sans:wght@300;400;600&display=swap"
+        rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        @property --glow-c1 {
+            syntax: '<color>';
+            inherits: true;
+            initial-value: hsl(189, 100%, 50%);
+        }
+
+        @property --glow-c2 {
+            syntax: '<color>';
+            inherits: true;
+            initial-value: rgba(0, 255, 255, 0.2);
+        }
+
+        @property --glow-c3 {
+            syntax: '<color>';
+            inherits: true;
+            initial-value: #ffffff;
+        }
+
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glow-c1: hsl(189, 100%, 50%);
+            --glow-c2: rgba(0, 255, 255, 0.2);
+            --glow-c3: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0f172a !important;
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(30, 58, 138, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(76, 29, 149, 0.4) 0%, transparent 50%) !important;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            color: #f8fafc !important;
+        }
+
+        #presentation-container {
+            width: 100%;
+            max-width: 1920px;
+            aspect-ratio: 16 / 9;
+            position: relative;
+            box-shadow: 0 25px 80px -12px rgba(0, 0, 0, 0.8) !important;
+            background: rgba(15, 23, 42, 0.85) !important;
+            backdrop-filter: blur(20px) !important;
+            -webkit-backdrop-filter: blur(20px) !important;
+            overflow: hidden;
+            border-radius: 8px;
+            /* Optional slight curvature */
+        }
+
+        #presentation-container::before,
+        #presentation-container::after {
+            content: '';
+            position: absolute;
+            filter: blur(100px);
+            z-index: 0;
+            opacity: 0.3;
+            animation: float 20s infinite alternate ease-in-out;
+            pointer-events: none;
+        }
+
+        #presentation-container::before {
+            top: -10%;
+            left: -10%;
+            width: 50%;
+            height: 50%;
+            background: #2563eb;
+        }
+
+        #presentation-container::after {
+            bottom: -10%;
+            right: -10%;
+            width: 60%;
+            height: 40%;
+            background: #7c3aed;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(5%, 10%) scale(1.1);
+            }
+
+            100% {
+                transform: translate(-5%, 5%) scale(0.9);
+            }
+        }
+
+        .slide-wrapper {
+            position: absolute;
+            top: 12px;
+            left: 0;
+            width: 100%;
+            height: calc(100% - 12px);
+            background-color: transparent !important;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            font-family: 'Open Sans', sans-serif;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            /* Lighter transitions */
+            z-index: 1;
+        }
+
+        .slide-wrapper.active-slide {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        .font-header {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* OVERRIDING TAILWIND COLORS FOR GLASSMORPHISM */
+        .bg-white\/95,
+        .bg-white\/90,
+        .bg-white,
+        .bg-blue-50\/80,
+        .bg-slate-900,
+        .bg-slate-50,
+        .bg-green-50,
+        .bg-blue-50,
+        .from-white {
+            background: rgba(30, 41, 59, 0.6) !important;
+            backdrop-filter: blur(12px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
+            border-left: 1px solid rgba(255, 255, 255, 0.15) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3) !important;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+            color: #f8fafc !important;
+        }
+
+        .bg-white\/95:hover,
+        .bg-white:hover,
+        .bg-blue-50\/80:hover,
+        .bg-slate-50:hover,
+        .bg-slate-900:hover,
+        .from-white:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 45px 0 rgba(0, 0, 0, 0.4) !important;
+            border: 1px solid rgba(255, 255, 255, 0.25) !important;
+            background: rgba(30, 41, 59, 0.75) !important;
+        }
+
+        /* CLEAN TITLE TEXT, NO NEON */
+        .text-slate-900 {
+            color: #ffffff !important;
+            background: none !important;
+            -webkit-text-fill-color: initial !important;
+            font-weight: 800;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .text-slate-800 {
+            color: #f1f5f9 !important;
+        }
+
+        .text-slate-700 {
+            color: #e2e8f0 !important;
+        }
+
+        .text-slate-600 {
+            color: #cbd5e1 !important;
+        }
+
+        .text-slate-500 {
+            color: #94a3b8 !important;
+        }
+
+        .text-slate-400 {
+            color: #64748b !important;
+        }
+
+        .border-slate-200,
+        .border-slate-100 {
+            border-color: rgba(255, 255, 255, 0.1) !important;
+        }
+
+        .text-blue-900 {
+            color: #93c5fd !important;
+            text-shadow: 0 0 10px rgba(147, 197, 253, 0.5);
+            font-weight: bold;
+        }
+
+        .bg-blue-50 {
+            background-color: rgba(30, 58, 138, 0.3) !important;
+            border: 1px solid rgba(59, 130, 246, 0.3) !important;
+            color: #93c5fd !important;
+        }
+
+        .bg-blue-100 {
+            background-color: rgba(37, 99, 235, 0.2) !important;
+            border: 1px solid rgba(59, 130, 246, 0.2) !important;
+        }
+
+        .bg-blue-800 {
+            background-color: rgba(37, 99, 235, 0.8) !important;
+            backdrop-filter: blur(4px) !important;
+        }
+
+        .text-blue-700,
+        .text-blue-600,
+        .text-blue-800,
+        .text-blue-900 {
+            color: #fca5a5 !important;
+        }
+
+        .text-green-800,
+        .text-green-600,
+        .text-green-900 {
+            color: #86efac !important;
+        }
+
+        .text-blue-800 {
+            color: #93c5fd !important;
+        }
+
+        img {
+            border-radius: 8px;
+            mix-blend-mode: screen;
+            filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.2));
+        }
+
+        .academic-grid {
+            background-image: none !important;
+        }
+
+        .animate-fade-up {
+            opacity: 0;
+        }
+
+        .active-slide .animate-fade-up {
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .delay-100 {
+            animation-delay: 0.15s;
+        }
+
+        .delay-200 {
+            animation-delay: 0.3s;
+        }
+
+        .delay-300 {
+            animation-delay: 0.45s;
+        }
+
+        .delay-400 {
+            animation-delay: 0.6s;
+        }
+
+        /* SMOOTH SLIDE TRANSITIONS — GPU-ускоренные, без тормозов */
+        .slide-wrapper {
+            position: absolute !important;
+            inset: 0;
+            /* GPU-слой: только compositor-свойства */
+            transform: translate3d(100%, 0, 0);
+            opacity: 0;
+            /* Скрывать для рендерера — экономит GPU */
+            visibility: hidden;
+            pointer-events: none;
+            /* Быстрый плавный переход 0.4s */
+            transition:
+                transform 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                opacity 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                visibility 0s linear 0.42s;
+            will-change: transform, opacity;
+            backface-visibility: hidden;
+            /* Изолируем контекст — браузер не перерасчитывает layout всей страницы */
+            contain: layout style paint;
+        }
+
+        .slide-wrapper.slide-prev {
+            transform: translate3d(-30%, 0, 0);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .slide-wrapper.slide-next {
+            transform: translate3d(30%, 0, 0);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .slide-wrapper.active-slide {
+            transform: translate3d(0, 0, 0);
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            /* Убираем will-change сразу после появления */
+            will-change: auto;
+            transition:
+                transform 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                opacity 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                visibility 0s linear 0s;
+        }
+
+        /* GLOWING BORDER EFFECT ON PANELS AND CARDS */
+        .bg-white\/95,
+        .bg-white\/90,
+        .bg-white,
+        .bg-blue-50\/80,
+        .bg-slate-900,
+        .bg-slate-50,
+        .bg-green-50,
+        .bg-blue-50,
+        .from-white,
+        .bg-slate-900\/90,
+        .bg-slate-800\/80,
+        .bg-slate-900\/80 {
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            background: rgba(15, 23, 42, 1) !important;
+            border: none !important;
+        }
+
+        /* inner mask */
+        .bg-white\/95::after,
+        .bg-white\/90::after,
+        .bg-white::after,
+        .bg-blue-50\/80::after,
+        .bg-slate-900::after,
+        .bg-slate-50::after,
+        .bg-green-50::after,
+        .bg-blue-50::after,
+        .from-white::after,
+        .bg-slate-900\/90::after,
+        .bg-slate-800\/80::after,
+        .bg-slate-900\/80::after {
+            content: "";
+            position: absolute;
+            inset: 2px;
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: inherit;
+            z-index: -1;
+        }
+
+        /* rotating gradient */
+        .bg-white\/95::before,
+        .bg-white\/90::before,
+        .bg-white::before,
+        .bg-blue-50\/80::before,
+        .bg-slate-900::before,
+        .bg-slate-50::before,
+        .bg-green-50::before,
+        .bg-blue-50::before,
+        .from-white::before,
+        .bg-slate-900\/90::before,
+        .bg-slate-800\/80::before,
+        .bg-slate-900\/80::before {
+            content: "";
+            pointer-events: none;
+            position: absolute;
+            z-index: -2;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(0deg);
+            transform-origin: center;
+            width: 250vmax;
+            height: 250vmax;
+            background-image: conic-gradient(from 0deg, transparent 60%, var(--glow-c2) 80%, var(--glow-c1) 95%, var(--glow-c3) 100%);
+            animation: rotate_border 12s linear infinite;
+            animation-delay: var(--glow-delay, 0s);
+            animation-play-state: paused;
+            /* Save resources on hidden slides */
+            transition: --glow-c1 3s ease, --glow-c2 3s ease, --glow-c3 3s ease;
+        }
+
+        /* Глобально останавливаем все вращающиеся ::before на всех элементах презентации */
+        .slide-wrapper *::before {
+            animation-play-state: paused !important;
+        }
+
+        /* Только на активном слайде возобновляем анимацию */
+        .active-slide *::before {
+            animation-play-state: running !important;
+        }
+
+        @keyframes rotate_border {
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        /* Auto-correct text contrast inside injected dark panels */
+        .bg-white\/95 .text-slate-900,
+        .bg-white\/95 .text-slate-800,
+        .bg-white\/95 .text-slate-700,
+        .bg-slate-50 .text-slate-900,
+        .bg-slate-50 .text-slate-800,
+        .bg-slate-50 .text-slate-700,
+        .bg-slate-50 h1,
+        .bg-slate-50 h2,
+        .bg-slate-50 h3,
+        .bg-white\/95 h1,
+        .bg-white\/95 h2,
+        .bg-white\/95 h3 {
+            color: #f1f5f9 !important;
+        }
+
+        .bg-white\/95 .text-slate-600,
+        .bg-white\/95 .text-slate-500,
+        .bg-slate-50 .text-slate-600,
+        .bg-slate-50 .text-slate-500 {
+            color: #94a3b8 !important;
+        }
+
+        /* LOADER CSS */
+        #loader-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+
+        .loader-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 180px;
+            height: 180px;
+            font-family: "Open Sans", sans-serif;
+            font-size: 1.5em;
+            font-weight: 600;
+            color: white;
+            border-radius: 50%;
+            background-color: transparent;
+            user-select: none;
+        }
+
+        .loader {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            background-color: transparent;
+            animation: loader-rotate 2s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes loader-rotate {
+            0% {
+                transform: rotate(90deg);
+                box-shadow: 0 10px 20px 0 #fff inset, 0 20px 30px 0 #3b82f6 inset, 0 60px 60px 0 #8b5cf6 inset;
+            }
+
+            50% {
+                transform: rotate(270deg);
+                box-shadow: 0 10px 20px 0 #fff inset, 0 20px 10px 0 #fca5a5 inset, 0 40px 60px 0 #1e3a8a inset;
+            }
+
+            100% {
+                transform: rotate(450deg);
+                box-shadow: 0 10px 20px 0 #fff inset, 0 20px 30px 0 #3b82f6 inset, 0 60px 60px 0 #8b5cf6 inset;
+            }
+        }
+
+        .loader-letter {
+            display: inline-block;
+            opacity: 0.4;
+            transform: translateY(0);
+            animation: loader-letter-anim 2s infinite;
+            z-index: 1;
+            border-radius: 50ch;
+            border: none;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+
+        .loader-letter:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .loader-letter:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .loader-letter:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .loader-letter:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+
+        .loader-letter:nth-child(5) {
+            animation-delay: 0.4s;
+        }
+
+        .loader-letter:nth-child(6) {
+            animation-delay: 0.5s;
+        }
+
+        .loader-letter:nth-child(7) {
+            animation-delay: 0.6s;
+        }
+
+        .loader-letter:nth-child(8) {
+            animation-delay: 0.7s;
+        }
+
+        .loader-letter:nth-child(9) {
+            animation-delay: 0.8s;
+        }
+
+        @keyframes loader-letter-anim {
+
+            0%,
+            100% {
+                opacity: 0.4;
+                transform: translateY(0);
+            }
+
+            20% {
+                opacity: 1;
+                transform: scale(1.15);
+            }
+
+            40% {
+                opacity: 0.7;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============ CYBER NODES (replaces bubbles) ============ */
+        .cyber-nodes {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .cyber-nodes canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ============ AURORA BOREALIS BACKGROUND ============ */
+        #aurora-layer {
+            position: absolute;
+            inset: -20%;
+            z-index: 0;
+            pointer-events: none;
+            /* 3 накладывающихся эллипса — aurora */
+            background:
+                radial-gradient(ellipse 130% 55% at 15% 55%, rgba(59, 130, 246, 0.13) 0%, transparent 65%),
+                radial-gradient(ellipse 90% 50% at 75% 35%, rgba(139, 92, 246, 0.10) 0%, transparent 60%),
+                radial-gradient(ellipse 100% 45% at 50% 80%, rgba(6, 182, 212, 0.09) 0%, transparent 60%);
+            animation: aurora-drift 12s ease-in-out infinite alternate;
+            mix-blend-mode: screen;
+        }
+
+        @keyframes aurora-drift {
+            0% {
+                transform: translate(-4%, 2%) scale(1);
+                filter: hue-rotate(0deg) brightness(0.9);
+            }
+
+            33% {
+                transform: translate(4%, -3%) scale(1.06);
+                filter: hue-rotate(25deg) brightness(1.1);
+            }
+
+            66% {
+                transform: translate(-2%, 5%) scale(0.97);
+                filter: hue-rotate(50deg) brightness(0.95);
+            }
+
+            100% {
+                transform: translate(3%, -1%) scale(1.03);
+                filter: hue-rotate(80deg) brightness(1.05);
+            }
+        }
+
+        /* ============ GLASS CARD COMPONENT ============ */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.95) !important;
+            border: none !important;
+            border-radius: 12px !important;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.25s ease;
+        }
+
+        .glass-card::after {
+            content: "";
+            position: absolute;
+            inset: 2px;
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: inherit;
+            z-index: -1;
+        }
+
+        .glass-card::before {
+            content: "";
+            pointer-events: none;
+            position: absolute;
+            z-index: -2;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(0deg);
+            transform-origin: center;
+            width: 250vmax;
+            height: 250vmax;
+            background-image: conic-gradient(from 0deg, transparent 60%, var(--glow-c2) 80%, var(--glow-c1) 95%, var(--glow-c3) 100%);
+            animation: rotate_border 12s linear infinite;
+            animation-delay: var(--glow-delay, 0s);
+            animation-play-state: paused;
+            transition: --glow-c1 3s ease, --glow-c2 3s ease, --glow-c3 3s ease;
+        }
+
+        .active-slide .glass-card::before {
+            animation-play-state: running;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
+        }
+
+        .glass-card-inner {
+            position: relative;
+            z-index: 1;
+            padding: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1.25rem;
+            min-height: 10rem;
+        }
+
+        .glass-card-icon {
+            flex-shrink: 0;
+            width: 3rem;
+            height: 3rem;
+            background: rgba(37, 99, 235, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #93c5fd;
+            font-size: 1.25rem;
+        }
+
+        /* ============ PROGRESS BAR ============ */
+        #progress-bar-wrap {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.06);
+            z-index: 200;
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: var(--glow-c1);
+            transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1), background 3s ease;
+            box-shadow: 0 0 8px var(--glow-c1);
+            width: 0%;
+        }
+
+        /* ============ SLIDE COUNTER BADGE ============ */
+        #slide-counter {
+            position: fixed;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9000;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 4px 16px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.1em;
+            font-family: 'Open Sans', sans-serif;
+            pointer-events: none;
+            user-select: none;
+            transition: opacity 0.3s;
+        }
+
+        /* ============ SPEAKER MODE ============ */
+        #speaker-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: #0a0f1e;
+            color: white;
+            font-family: 'Open Sans', sans-serif;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        #speaker-overlay.open {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .speaker-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 1rem;
+        }
+
+        .speaker-header h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--glow-c1);
+        }
+
+        #speaker-timer {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .speaker-slides {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .speaker-slide-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.4);
+            margin-bottom: 0.5rem;
+        }
+
+        .speaker-slide-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 0.75rem;
+        }
+
+        .speaker-slide-subtitle {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .speaker-notes {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 1.25rem;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        .speaker-btn {
+            background: rgba(37, 99, 235, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            color: #93c5fd;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: background 0.2s;
+        }
+
+        .speaker-btn:hover {
+            background: rgba(37, 99, 235, 0.4);
+        }
+
+        /* PORTRAIT ORIENTATION — показываем предупреждение, но не блокируем */
+        #orientation-warning {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: #0f172a;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* MOBILE OPTIMIZATION */
+        #mobile-color-button {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            z-index: 1000;
+            cursor: pointer;
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5), 0 0 10px var(--glow-c1);
+            background: var(--glow-c1);
+            transition: all 0.3s ease;
+            animation: pulse-button 2s infinite;
+        }
+
+        @keyframes pulse-button {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
+            }
+
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 15px rgba(255, 255, 255, 0);
+            }
+
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+            }
+        }
+
+        @media (max-width: 900px) {
+            #mobile-color-button {
+                display: block;
+            }
+
+            #presentation-container {
+                aspect-ratio: auto;
+                min-height: 100vh;
+                border-radius: 0;
+            }
+
+            .slide-wrapper {
+                padding-top: 60px;
+                overflow-y: auto;
+            }
+
+            h1 {
+                font-size: 2.5rem !important;
+            }
+
+            h2 {
+                font-size: 2rem !important;
+            }
+
+            .text-5xl {
+                font-size: 2.5rem !important;
+            }
+
+            .text-6xl {
+                font-size: 3rem !important;
+            }
+
+            .px-16,
+            .px-24 {
+                padding-left: 1.5rem !important;
+                padding-right: 1.5rem !important;
+            }
+
+            .w-2\/3,
+            .w-1\/3 {
+                width: 100% !important;
+            }
+
+            .slide-wrapper .flex-row {
+                flex-direction: column !important;
+            }
+
+            .slide-wrapper main {
+                flex-direction: column !important;
+                padding: 1.5rem !important;
+            }
+
+            .slide-wrapper main>div {
+                width: 100% !important;
+                padding-right: 0 !important;
+            }
+
+            /* На мобиле 2-колоночная сетка → 1 колонка */
+            .grid.grid-cols-2 {
+                grid-template-columns: 1fr !important;
+            }
+
+            /* Скрыть большие декоративные круги */
+            .w-80.h-80,
+            .w-56.h-56 {
+                display: none;
+            }
+
+            footer {
+                padding: 1rem !important;
+                flex-direction: column;
+                gap: 0.5rem;
+                text-align: center;
+            }
+
+            .absolute.top-0.right-0.h-full.w-1\/3 {
+                position: relative;
+                height: 100px;
+                width: 100% !important;
+                border-left: none !important;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+        }
+
+        /* Портрет — МЯГКОЕ предупреждение (без блокировки контента) */
+        @media screen and (max-width: 900px) and (orientation: portrait) {
+            #orientation-warning {
+                display: flex !important;
+                /* только тост-уведомление, не перекрывает слайды */
+                position: fixed;
+                inset: auto;
+                bottom: 70px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: max-content;
+                max-width: 90vw;
+                background: rgba(15, 23, 42, 0.92);
+                backdrop-filter: blur(12px);
+                border: 1px solid rgba(59, 130, 246, 0.3);
+                border-radius: 12px;
+                padding: 12px 20px;
+                flex-direction: row;
+                gap: 12px;
+                align-items: center;
+                z-index: 10000;
+                animation: fadeUp 0.5s ease forwards;
+            }
+
+            #orientation-warning p {
+                font-size: 0.85rem;
+                margin: 0;
+            }
+
+            #orientation-warning br {
+                display: none;
+            }
+
+            #orientation-warning h2 {
+                display: none;
+            }
+        }
+
+        @media screen and (max-width: 900px) and (orientation: landscape) {
+            #orientation-warning {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="orientation-warning">
+        <i class="fas fa-mobile-alt text-6xl mb-6 animate-bounce text-blue-500"></i>
+        <h2 class="font-header text-3xl font-bold mb-4">Пожалуйста, поверните устройство</h2>
+        <p class="text-slate-400 text-lg">Презентация оптимизирована для<br>горизонтального просмотра (16:9).</p>
+    </div>
+
+    <div id="loader-overlay">
+        <div class="loader-wrapper">
+            <span class="loader-letter">A</span>
+            <span class="loader-letter">b</span>
+            <span class="loader-letter">d</span>
+            <span class="loader-letter">&nbsp;</span>
+            <span class="loader-letter">B</span>
+            <span class="loader-letter">a</span>
+            <span class="loader-letter">i</span>
+            <span class="loader-letter">e</span>
+            <span class="loader-letter">l</span>
+            <div class="loader"></div>
+        </div>
+    </div>
+
+    <div id="presentation-container">
+        <div class="absolute top-0 left-0 w-full h-3 bg-blue-800 z-[100] shadow-sm"></div>
+
+        <!-- Aurora + Cyber-nodes background -->
+        <div class="cyber-nodes">
+            <div id="aurora-layer"></div>
+            <canvas id="cyber-canvas"></canvas>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="progress-bar-wrap">
+            <div id="progress-bar"></div>
+        </div>
+
+        <!-- Slide Counter -->
+        <div id="slide-counter">1 / 24</div>
+
+        <div class="slide-wrapper active-slide">
+            <div class="absolute inset-0 academic-grid z-0"></div>
+            <div class="absolute top-0 right-0 h-full w-1/3 bg-slate-50 z-10 border-l border-slate-200 overflow-hidden">
+                <div
+                    class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 border-[16px] border-blue-50 rounded-full opacity-60">
+                </div>
+                <div
+                    class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-56 h-56 border-8 border-blue-100 rounded-full opacity-80">
+                </div>
+            </div>
+            <div class="absolute inset-0 z-20 flex flex-col justify-center px-16 md:px-24 w-2/3">
+                <div class="mb-8 animate-fade-up">
+                    <p class="text-sm font-bold tracking-widest text-blue-600 uppercase">Презентация проекта</p>
+                </div>
+                <div class="border-l-8 border-blue-800 pl-8 py-2 animate-fade-up delay-100">
+                    <h1
+                        class="font-header text-5xl lg:text-6xl font-extrabold text-slate-900 leading-tight mb-4 tracking-tight">
+                        Безопасность API<br />и веб-сервисов</h1>
+                    <p class="font-header text-2xl lg:text-3xl text-slate-600 font-light leading-snug">Архитектура,
+                        угрозы и<br />практические методы защиты</p>
+                </div>
+            </div>
+            <div
+                class="absolute bottom-0 left-0 w-full px-16 md:px-24 py-12 z-20 flex justify-between items-end animate-fade-up delay-300">
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Выполнил</p>
+                    <p class="font-header text-xl lg:text-2xl font-bold text-slate-800">Абдисаматов Байэл</p>
+                </div>
+                <div class="pr-[35%]">
+                    <p class="text-slate-500 font-medium">2026</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide-wrapper">
+            <div class="absolute inset-0 academic-grid z-0 pointer-events-none"></div>
+            <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+                <div>
+                    <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Основы архитектуры</p>
+                    <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Что такое API?</h2>
+                </div>
+                <div class="pb-2">
+                    <p class="text-sm font-semibold text-slate-500">Слайд 02</p>
+                </div>
+            </header>
+            <main class="relative z-10 flex-1 flex px-16 py-6 gap-12 items-center">
+                <div class="w-1/2 flex flex-col gap-8 pr-4">
+                    <div
+                        class="bg-white/95 backdrop-blur-sm p-6 lg:p-8 rounded-xl shadow-sm border-l-4 border-blue-800 animate-fade-up delay-100">
+                        <p class="text-xl text-slate-700 font-semibold mb-2">Определение</p>
+                        <p class="text-lg text-slate-600 leading-relaxed"><span
+                                class="font-bold text-blue-900">API</span> (Application Programming Interface) — это
+                            программный интерфейс, позволяющий различным приложениям взаимодействовать друг с другом по
+                            строго определённым правилам.</p>
+                    </div>
+                    <div class="flex flex-col gap-6 animate-fade-up delay-200">
+                        <div class="flex items-start">
+                            <div
+                                class="flex-shrink-0 h-12 w-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-800 mt-1 shadow-sm border border-blue-100">
+                                <i class="fas fa-layer-group text-xl"></i>
+                            </div>
+                            <div class="ml-5">
+                                <h3 class="text-xl font-bold text-slate-800 font-header">Фундамент современной
+                                    архитектуры</h3>
+                                <p class="text-slate-600 mt-1 text-base">Ключевой элемент для мобильных приложений, SPA
+                                    (Single Page Applications) и микросервисов.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div
+                                class="flex-shrink-0 h-12 w-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-800 mt-1 shadow-sm border border-blue-100">
+                                <i class="fas fa-file-contract text-xl"></i>
+                            </div>
+                            <div class="ml-5">
+                                <h3 class="text-xl font-bold text-slate-800 font-header">Строгие контракты</h3>
+                                <p class="text-slate-600 mt-1 text-base">Взаимодействие строится на чётких эндпоинтах,
+                                    методах (GET, POST) и форматах данных (JSON, XML).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-1/2 flex items-center justify-center animate-fade-up delay-300">
+                    <div class="w-full bg-white p-3 lg:p-4 rounded-2xl shadow-lg border border-slate-200 relative">
+                        <div
+                            class="w-full aspect-video bg-slate-50 rounded-xl overflow-hidden border border-slate-100 flex items-center justify-center relative">
+                            <img alt="Схема архитектуры REST API" class="object-contain w-full h-full p-2"
+                                src="schema.png" />
+                            <div
+                                class="absolute bottom-3 right-3 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-md shadow-sm text-xs font-mono text-slate-500 border border-slate-200">
+                                Рис 1. Схема REST API</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <footer
+                class="relative z-10 w-full bg-white/90 backdrop-blur-sm border-t border-slate-200 py-4 px-16 flex justify-between items-center text-slate-400 text-xs font-semibold uppercase tracking-wider animate-fade-up delay-400 mt-auto">
+                <p>Безопасность API и веб-сервисов</p>
+                <p>2026</p>
+            </footer>
+        </div>
+
+    </div>
+    <div class="slide-wrapper">
+        <div class="absolute inset-0 academic-grid z-0 pointer-events-none"></div>
+        <div class="absolute bottom-0 right-0 w-1/3 h-full bg-slate-50 z-0"></div>
+        <div class="absolute top-20 right-20 w-64 h-64 border-2 border-slate-200 rounded-full opacity-50 z-0"></div>
+
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Актуальность проблемы</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Почему защита API критически
+                    важна?</h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 03</p>
+            </div>
+        </header>
+
+        <main class="relative z-10 flex-1 flex flex-col justify-center px-16 py-6">
+            <div class="grid grid-cols-2 gap-8 h-full items-center">
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-200 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-100">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5 border border-blue-100">
+                        <i class="fas fa-unlock-alt text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Прямой доступ к системе</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">API открывают прямой доступ к бизнес-логике и
+                            внутренним базам данных, минуя интерфейс фронтенда.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-200 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-200">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5 border border-blue-100">
+                        <i class="fas fa-eye-slash text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Слепота классических WAF</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Обычные фаерволы часто пропускают атаки, так
+                            как не понимают логику специфических API-запросов и JSON-структур.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-200 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-300">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5 border border-blue-100">
+                        <i class="fas fa-crosshairs text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Смена вектора атак</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Злоумышленники сместили фокус с взлома
+                            веб-страниц на эксплуатацию уязвимостей серверных API-интерфейсов.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-200 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-400">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5 border border-blue-100">
+                        <i class="fas fa-gavel text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Регуляторные риски</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Утечки данных через API ведут к колоссальным
+                            финансовым убыткам и штрафам (152-ФЗ, GDPR).</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer
+            class="relative z-10 w-full bg-white/90 backdrop-blur-sm border-t border-slate-200 py-4 px-16 flex justify-between items-center text-slate-400 text-xs font-semibold uppercase tracking-wider animate-fade-up mt-auto">
+            <p>Безопасность API и веб-сервисов</p>
+            <p>2026</p>
+        </footer>
+    </div>
+
+    <div class="slide-wrapper">
+        <div class="absolute inset-0 academic-grid z-0 pointer-events-none"></div>
+        <div class="absolute bottom-0 right-0 w-1/3 h-full bg-slate-50 z-0"></div>
+
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">План работы</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Цели и задачи презентации
+                </h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 04</p>
+            </div>
+        </header>
+
+        <main class="relative z-10 flex-1 flex flex-col justify-center px-16 py-6">
+            <div class="grid grid-cols-2 gap-8 h-full items-center">
+                <div
+                    class="bg-blue-50/80 backdrop-blur-sm p-6 rounded-xl border border-blue-200 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-100">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-800 mr-5 border border-blue-200">
+                        <i class="fas fa-bullseye text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Основная цель</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Изучить векторы атак на современные
+                            веб-сервисы и освоить комплексные методы их предотвращения и защиты.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-200 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-200">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-slate-50 rounded-lg flex items-center justify-center text-blue-800 mr-5 border border-slate-200">
+                        <i class="fas fa-clipboard-check text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Анализ стандартов</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Детальный разбор OWASP API Security Top 10 —
+                            главного мирового стандарта классификации угроз.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-200 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-300">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-slate-50 rounded-lg flex items-center justify-center text-blue-800 mr-5 border border-slate-200">
+                        <i class="fas fa-bug text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Разбор уязвимостей</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Изучение механики реальных атак: BOLA,
+                            SQL-инъекции, сломанная аутентификация и утечки данных.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-200 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-400">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-slate-50 rounded-lg flex items-center justify-center text-blue-800 mr-5 border border-slate-200">
+                        <i class="fas fa-shield-halved text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Архитектура защиты</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Рассмотрение паттернов безопасности: API
+                            Gateway, протокол OAuth 2.0 и практики написания безопасного кода.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer
+            class="relative z-10 w-full bg-white/90 backdrop-blur-sm border-t border-slate-200 py-4 px-16 flex justify-between items-center text-slate-400 text-xs font-semibold uppercase tracking-wider animate-fade-up mt-auto">
+            <p>Безопасность API и веб-сервисов</p>
+            <p>2026</p>
+        </footer>
+    </div>
+
+    <div class="slide-wrapper">
+        <div class="absolute inset-0 academic-grid z-0 pointer-events-none"></div>
+
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Стандартизация безопасности
+                </p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">OWASP API Security Top 10
+                </h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 05</p>
+            </div>
+        </header>
+
+        <main class="relative z-10 flex-1 flex px-16 py-6 gap-12 items-center">
+            <div class="w-5/12 h-full flex flex-col justify-center animate-fade-up delay-100">
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-8 rounded-2xl shadow-lg border border-slate-200 flex flex-col relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-full -mr-10 -mt-10 opacity-50">
+                    </div>
+
+                    <div class="w-full flex justify-center mb-8 mt-2 relative z-10">
+                        <div class="flex flex-col items-center">
+                            <div class="text-6xl font-black text-slate-900 tracking-tighter font-header">OWASP</div>
+                            <div class="text-sm font-bold text-slate-500 uppercase tracking-widest mt-1">API Security
+                                Project</div>
+                        </div>
+                    </div>
+
+                    <div class="w-full space-y-3 relative z-10">
+                        <div
+                            class="flex items-center p-3 bg-slate-50 rounded-lg border border-slate-200 border-l-4 border-l-blue-800 transition-transform hover:translate-x-1 hover:bg-blue-50/50 cursor-default">
+                            <div
+                                class="flex-shrink-0 w-10 h-10 bg-blue-800 text-white rounded-lg flex items-center justify-center font-bold font-header shadow-sm">
+                                01</div>
+                            <div class="ml-4">
+                                <p class="text-[10px] font-bold text-slate-500 uppercase leading-none mb-1">Broken
+                                    Object Level</p>
+                                <p class="text-sm font-bold text-slate-800 leading-tight">Authorization (BOLA)</p>
+                            </div>
+                        </div>
+                        <div
+                            class="flex items-center p-3 bg-slate-50 rounded-lg border border-slate-200 border-l-4 border-l-blue-800 transition-transform hover:translate-x-1 hover:bg-blue-50/50 cursor-default">
+                            <div
+                                class="flex-shrink-0 w-10 h-10 bg-blue-800 text-white rounded-lg flex items-center justify-center font-bold font-header shadow-sm">
+                                02</div>
+                            <div class="ml-4">
+                                <p class="text-[10px] font-bold text-slate-500 uppercase leading-none mb-1">Broken</p>
+                                <p class="text-sm font-bold text-slate-800 leading-tight">Authentication</p>
+                            </div>
+                        </div>
+                        <div
+                            class="flex items-center p-3 bg-slate-50 rounded-lg border border-slate-200 border-l-4 border-l-blue-800 transition-transform hover:translate-x-1 hover:bg-blue-50/50 cursor-default">
+                            <div
+                                class="flex-shrink-0 w-10 h-10 bg-blue-800 text-white rounded-lg flex items-center justify-center font-bold font-header shadow-sm">
+                                03</div>
+                            <div class="ml-4">
+                                <p class="text-[10px] font-bold text-slate-500 uppercase leading-none mb-1">Broken
+                                    Object Property</p>
+                                <p class="text-sm font-bold text-slate-800 leading-tight">Level Authorization</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-7/12 flex flex-col justify-center space-y-10 pr-4">
+                <div class="border-l-4 border-blue-800 pl-6 py-2 animate-fade-up delay-200">
+                    <h3 class="text-2xl font-bold text-slate-800 font-header mb-3">Золотой стандарт индустрии</h3>
+                    <p class="text-lg text-slate-600 leading-relaxed"><span class="font-bold text-blue-900">OWASP API
+                            Security Top 10</span> — это глобально признанный документ, классифицирующий наиболее
+                        критические риски безопасности для веб-интерфейсов.</p>
+                    <div class="mt-4">
+                        <a href="https://owasp.org/www-project-api-security/" target="_blank"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-full hover:bg-blue-100 hover:scale-105 transition-all shadow-sm">
+                            <i class="fas fa-external-link-alt"></i> Документация OWASP 2023
+                        </a>
+                    </div>
+                </div>
+
+                <div class="space-y-6 animate-fade-up delay-300">
+                    <div class="flex items-start">
+                        <div
+                            class="flex-shrink-0 mt-1 h-8 w-8 bg-blue-50 rounded-full flex items-center justify-center">
+                            <i class="fas fa-bullseye text-blue-800"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-lg font-bold text-slate-800 mb-1">Фокус на логике, а не коде</p>
+                            <p class="text-slate-600 text-base">В отличие от веб-уязвимостей (XSS, CSRF), угрозы API
+                                чаще связаны с ошибками в бизнес-логике и управлении доступом.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div
+                            class="flex-shrink-0 mt-1 h-8 w-8 bg-blue-50 rounded-full flex items-center justify-center">
+                            <i class="fas fa-shield-alt text-blue-800"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-lg font-bold text-slate-800 mb-1">Руководство к действию</p>
+                            <p class="text-slate-600 text-base">Стандарт используется аудиторами и разработчиками как
+                                чек-лист для проектирования безопасной архитектуры.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer
+            class="relative z-10 w-full bg-white/90 backdrop-blur-sm border-t border-slate-200 py-4 px-16 flex justify-between items-center text-slate-400 text-xs font-semibold uppercase tracking-wider animate-fade-up mt-auto">
+            <p>Безопасность API и веб-сервисов</p>
+            <p>2026</p>
+        </footer>
+    </div>
+
+    <div class="slide-wrapper">
+        <div class="absolute inset-0 academic-grid z-0 pointer-events-none"></div>
+        <div class="absolute bottom-0 right-0 w-1/3 h-full bg-slate-50 z-0"></div>
+        <div class="absolute top-20 right-20 w-64 h-64 border-2 border-slate-200 rounded-full opacity-50 z-0"></div>
+
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">OWASP API Security Top 10</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Угроза №1 — BOLA</h2>
+                <p class="font-header text-xl font-semibold text-blue-800 mt-1">Broken Object Level Authorization</p>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 06</p>
+            </div>
+        </header>
+
+        <main class="relative z-10 flex-1 flex flex-col justify-center px-16 py-6">
+            <div class="grid grid-cols-2 gap-8 h-full items-center">
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-200 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-100">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5 border border-blue-100">
+                        <i class="fas fa-random text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Суть проблемы</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Подмена идентификатора (ID) объекта в запросе.
+                            Сервер не проверяет, принадлежит ли запрашиваемый ID текущему пользователю.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-200 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-200">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5 border border-blue-100">
+                        <i class="fas fa-code text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Сценарий атаки</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Злоумышленник меняет свой ID в URL:<br />
+                            <span
+                                class="font-mono bg-slate-100 text-blue-600 px-1.5 py-0.5 rounded text-xs mt-2 inline-block border border-slate-200">GET
+                                /api/orders/10</span>
+                            <i class="fas fa-arrow-right text-xs mx-1 text-slate-400"></i>
+                            <span
+                                class="font-mono bg-slate-100 text-blue-600 px-1.5 py-0.5 rounded text-xs mt-2 inline-block border border-slate-200">GET
+                                /api/orders/11</span>
+                        </p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-200 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-300">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600 mr-5 border border-blue-100">
+                        <i class="fas fa-user-secret text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Последствия</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Несанкционированный доступ к чужим заказам,
+                            финансовым документам или личным данным (PII).</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-blue-50/80 backdrop-blur-sm p-6 rounded-xl border border-blue-200 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-400">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-800 mr-5 border border-blue-200">
+                        <i class="fas fa-shield-alt text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Рекомендация</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Внедряйте проверки прав доступа на уровне
+                            объекта (Row-Level Security) при каждом обращении к базе данных.</p>
+                        <div class="mt-3">
+                            <a href="https://owasp.org/API-Security/editions/2023/en/0x11-t1-api1-2023-broken-object-level-authorization/"
+                                target="_blank"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-blue-600 bg-blue-50 border border-blue-100 rounded-full hover:bg-blue-100 transition-all shadow-sm">
+                                <i class="fas fa-external-link-alt text-[10px]"></i> Источник: API1:2023 BOLA
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer
+            class="relative z-10 w-full bg-white/90 backdrop-blur-sm border-t border-slate-200 py-4 px-16 flex justify-between items-center text-slate-400 text-xs font-semibold uppercase tracking-wider animate-fade-up mt-auto">
+            <p>Безопасность API и веб-сервисов</p>
+            <p>2026</p>
+        </footer>
+    </div>
+
+    <div class="slide-wrapper">
+        <div class="absolute bottom-0 right-0 w-1/3 h-full bg-slate-50 z-0"></div>
+        <div class="absolute top-20 right-20 w-64 h-64 border-2 border-slate-100 rounded-full opacity-50 z-0"></div>
+
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">OWASP API Security Top 10</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Угроза №2 — Сломанная
+                    аутентификация</h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 07</p>
+            </div>
+        </header>
+
+        <main class="relative z-10 flex-1 flex flex-col justify-center px-16 py-6">
+            <div class="grid grid-cols-2 gap-8 h-full items-center">
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-100">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-id-card-clip text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Перехват токенов и сессий</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Злоумышленники могут перехватить незащищенные
+                            токены (Session ID, JWT) в трафике или через URL, получая права пользователя.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-200">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-keyboard text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Credential Stuffing</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Использование слабых паролей и отсутствие
+                            защиты от автоматического перебора (Brute-force) делает систему уязвимой.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-300">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-user-ninja text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Полный захват аккаунта</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">В случае успеха атакующий полностью
+                            контролирует учетную запись жертвы, имея возможность менять данные и совершать операции.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-400">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-shield-halved text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Методы предотвращения</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Внедрение многофакторной аутентификации (MFA),
+                            короткий TTL для токенов и блокировка после неудачных попыток входа.</p>
+                        <div class="mt-3">
+                            <a href="https://owasp.org/API-Security/editions/2023/en/0x11-t2-api2-2023-broken-authentication/"
+                                target="_blank"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-blue-600 bg-blue-50 border border-blue-100 rounded-full hover:bg-blue-100 transition-all shadow-sm">
+                                <i class="fas fa-external-link-alt text-[10px]"></i> Источник: API2:2023 Auth
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer
+            class="relative z-10 w-full bg-white/90 backdrop-blur-sm border-t border-slate-100 py-4 px-16 flex justify-between items-center text-slate-400 text-xs font-semibold uppercase tracking-wider animate-fade-up mt-auto">
+            <p>Безопасность API и веб-сервисов</p>
+            <p>2026</p>
+        </footer>
+    </div>
+
+    <div class="slide-wrapper">
+        <div class="absolute top-0 left-0 w-full h-3 bg-blue-600 z-20"></div>
+
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Векторы атак OWASP</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Угроза №3 — SQL-инъекции</h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 08</p>
+            </div>
+        </header>
+
+        <main class="relative z-10 flex-1 flex px-16 py-6 gap-12 items-center">
+            <div class="w-1/2 flex flex-col gap-8 pr-4">
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl shadow-sm border-l-4 border-blue-500 animate-fade-up delay-100">
+                    <p class="text-xl text-slate-700 font-semibold mb-2">Суть угрозы</p>
+                    <p class="text-lg text-slate-600 leading-relaxed">Внедрение произвольного SQL-кода в запрос к базе
+                        данных через параметры API, что позволяет злоумышленнику манипулировать логикой запроса.</p>
+                </div>
+                <div class="flex flex-col gap-6 animate-fade-up delay-200">
+                    <div class="flex items-start">
+                        <div
+                            class="flex-shrink-0 h-12 w-12 rounded-full bg-red-100 flex items-center justify-center text-blue-700 mt-1 shadow-sm">
+                            <i class="fas fa-database text-xl"></i>
+                        </div>
+                        <div class="ml-5">
+                            <h3 class="text-xl font-bold text-slate-800 font-header">Последствия</h3>
+                            <p class="text-slate-600 mt-1 text-base">Полная компрометация БД: чтение скрытых данных
+                                (пароли, PII), изменение балансов, удаление таблиц (<code>DROP TABLE</code>).</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div
+                            class="flex-shrink-0 h-12 w-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-800 mt-1 shadow-sm">
+                            <i class="fas fa-code-branch text-xl"></i>
+                        </div>
+                        <div class="ml-5">
+                            <h3 class="text-xl font-bold text-slate-800 font-header">Причина уязвимости</h3>
+                            <p class="text-slate-600 mt-1 text-base">Использование конкатенации строк при формировании
+                                SQL-запросов вместо <strong>параметризованных запросов</strong>.</p>
+                            <div class="mt-3">
+                                <a href="https://owasp.org/www-community/attacks/SQL_Injection" target="_blank"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-blue-600 bg-blue-50 border border-blue-100 rounded-full hover:bg-blue-100 transition-all shadow-sm">
+                                    <i class="fas fa-external-link-alt text-[10px]"></i> Источник: OWASP SQL Injection
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-1/2 flex items-center justify-center animate-fade-up delay-300">
+                <div class="w-full bg-slate-900 p-2 rounded-2xl shadow-xl relative border border-slate-700">
+                    <div
+                        class="bg-slate-900 px-4 py-2 flex items-center space-x-2 border-b border-slate-700 rounded-t-xl">
+                        <div class="w-3 h-3 rounded-full bg-blue-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                        <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                        <span class="ml-4 text-xs text-slate-400 font-mono">sql_injection_example</span>
+                    </div>
+                    <div
+                        class="w-full bg-slate-800 rounded-b-xl overflow-hidden flex items-center justify-center relative">
+                        <img alt="Пример SQL инъекции" class="object-contain w-full h-auto" src="slide8.png" />
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer
+            class="relative z-10 w-full bg-white/90 backdrop-blur-sm border-t border-slate-100 py-4 px-16 flex justify-between items-center text-slate-400 text-xs font-semibold uppercase tracking-wider animate-fade-up delay-400 mt-auto">
+            <p>Безопасность API и веб-сервисов</p>
+            <p>2026</p>
+        </footer>
+    </div>
+
+    <div class="slide-wrapper">
+        <div class="absolute bottom-0 right-0 w-1/3 h-full bg-slate-50 z-0"></div>
+        <div class="absolute top-20 right-20 w-64 h-64 border-2 border-slate-100 rounded-full opacity-50 z-0"></div>
+
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Классификация угроз OWASP</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Угроза №4 — Отсутствие
+                    лимитов (Rate Limiting)</h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 09</p>
+            </div>
+        </header>
+
+        <main class="relative z-10 flex-1 flex flex-col justify-center px-16 py-6">
+            <div class="grid grid-cols-2 gap-8 h-full items-center">
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-100">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-infinity text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Неограниченные запросы</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">API принимает неограниченное количество
+                            запросов от одного источника (IP или пользователя), не блокируя аномальную активность.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-200">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-server text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Риск DDoS-атак</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Отсутствие троттлинга позволяет
+                            злоумышленникам легко истощить ресурсы сервера, вызывая отказ в обслуживании (Denial of
+                            Service).</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-300">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-robot text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Массовый скрейпинг</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Боты могут беспрепятственно парсить данные,
+                            выкачивая каталоги и базы пользователей через быстрый перебор запросов.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-400">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-shield-halved text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Методы защиты</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Внедрение Rate Limiting на уровне шлюза (API
+                            Gateway), использование квот для пользователей и Captcha при подозрениях.</p>
+                        <div class="mt-3">
+                            <a href="https://owasp.org/API-Security/editions/2023/en/0x11-t4-api4-2023-unrestricted-resource-consumption/"
+                                target="_blank"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-blue-600 bg-blue-50 border border-blue-100 rounded-full hover:bg-blue-100 transition-all shadow-sm">
+                                <i class="fas fa-external-link-alt text-[10px]"></i> Источник: API4:2023 Resource
+                                Consumption
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer
+            class="relative z-10 w-full bg-white/90 backdrop-blur-sm border-t border-slate-100 py-4 px-16 flex justify-between items-center text-slate-400 text-xs font-semibold uppercase tracking-wider animate-fade-up mt-auto">
+            <p>Безопасность API и веб-сервисов</p>
+            <p>2026</p>
+        </footer>
+    </div>
+
+    <div class="slide-wrapper">
+        <div class="absolute bottom-0 right-0 w-1/3 h-full bg-slate-50 z-0"></div>
+        <div class="absolute top-20 right-20 w-64 h-64 border-2 border-slate-100 rounded-full opacity-50 z-0"></div>
+
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">OWASP API Security Top 10</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Угроза №5 — Избыточная
+                    передача данных</h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 10</p>
+            </div>
+        </header>
+
+        <main class="relative z-10 flex-1 flex flex-col justify-center px-16 py-6">
+            <div class="grid grid-cols-2 gap-8 h-full items-center">
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-100">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-database text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">«Ленивая» фильтрация</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">API возвращает клиенту полную модель данных из
+                            базы, полагаясь на то, что фронтенд сам отфильтрует и покажет только нужное.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-200">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-user-lock text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Критическая утечка</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Пример: эндпоинт <code>/users/1</code>
+                            возвращает весь объект, включая хэш пароля, адрес и историю платежей, вместо только имени.
+                        </p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-300">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-eye text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Видимость в трафике</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Даже если UI скрывает лишние данные,
+                            злоумышленник легко увидит всю конфиденциальную информацию, перехватив HTTP-ответ.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-400">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-filter text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Использование DTO</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Никогда не возвращайте сущности БД напрямую.
+                            Используйте специальные Data Transfer Objects для каждого сценария использования.</p>
+                        <div class="mt-3">
+                            <a href="https://owasp.org/API-Security/editions/2023/en/0x11-t3-api3-2023-broken-object-property-level-authorization/"
+                                target="_blank"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-blue-600 bg-blue-50 border border-blue-100 rounded-full hover:bg-blue-100 transition-all shadow-sm">
+                                <i class="fas fa-external-link-alt text-[10px]"></i> Источник: API3:2023 Property Auth
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer
+            class="relative z-10 w-full bg-white/90 backdrop-blur-sm border-t border-slate-100 py-4 px-16 flex justify-between items-center text-slate-400 text-xs font-semibold uppercase tracking-wider animate-fade-up mt-auto">
+            <p>Безопасность API и веб-сервисов</p>
+            <p>2026</p>
+        </footer>
+    </div>
+    <div class="slide-wrapper">
+        <div class="absolute bottom-0 right-0 w-1/3 h-full bg-slate-50 z-0"></div>
+        <div class="absolute top-20 right-20 w-64 h-64 border-2 border-slate-100 rounded-full opacity-50 z-0"></div>
+
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Базовые понятия безопасности
+                </p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Фундамент защиты:
+                    Аутентификация vs Авторизация</h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 11</p>
+            </div>
+        </header>
+
+        <main class="relative z-10 flex-1 flex flex-col justify-center px-16 py-6">
+            <div class="grid grid-cols-2 gap-8 h-full items-center">
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-100">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-id-card text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Аутентификация (Authentication)
+                        </h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Процесс установления и проверки личности
+                            пользователя. Главный вопрос: <strong>«Кто ты?»</strong> (Логин/Пароль, Биометрия, MFA).</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-200">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-key text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Авторизация (Authorization)</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Проверка прав доступа подтвержденной личности
+                            к ресурсу. Главный вопрос: <strong>«Что тебе можно делать?»</strong>.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-300">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-shield-alt text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Проверка каждого запроса</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Безопасность API требует проверки
+                            аутентификации и авторизации на каждом эндпоинте (Stateless подход).</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-400">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-user-shield text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Принцип наименьших привилегий</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Пользователям и сервисам следует выдавать
+                            минимально необходимый набор прав для выполнения их задач.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer
+            class="relative z-10 w-full bg-white/90 backdrop-blur-sm border-t border-slate-100 py-4 px-16 flex justify-between items-center text-slate-400 text-xs font-semibold uppercase tracking-wider animate-fade-up mt-auto">
+            <p>Безопасность API и веб-сервисов</p>
+            <p>2026</p>
+        </footer>
+    </div>
+
+    <div class="slide-wrapper">
+        <div class="absolute bottom-0 right-0 w-1/3 h-full bg-slate-50 z-0"></div>
+        <div class="absolute top-20 right-20 w-64 h-64 border-2 border-slate-100 rounded-full opacity-50 z-0"></div>
+
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Механизмы авторизации</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Использование токенов: JWT
+                </h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 12</p>
+            </div>
+        </header>
+
+        <main class="relative z-10 flex-1 flex flex-col justify-center px-16 py-6">
+            <div class="grid grid-cols-2 gap-8 h-full items-center">
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-100">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-file-code text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Компактный стандарт (RFC 7519)
+                        </h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Формат для безопасной передачи утверждений
+                            (claims) между сторонами в виде JSON-объекта. Самодостаточен и содержит все данные.</p>
+                        <div class="mt-3">
+                            <a href="https://jwt.io/introduction" target="_blank"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-blue-600 bg-blue-50 border border-blue-100 rounded-full hover:bg-blue-100 transition-all shadow-sm">
+                                <i class="fas fa-external-link-alt text-[10px]"></i> Источник: JWT.io
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-200">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-layer-group text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Структура:
+                            Header.Payload.Signature</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Токен состоит из трех частей Base64Url:
+                            заголовка (тип и алгоритм), полезной нагрузки (данные пользователя) и цифровой подписи.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-300">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-server text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Stateless архитектура</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Серверу не нужно хранить состояние сессии в
+                            памяти или БД. Идеально подходит для масштабирования микросервисов.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-400">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-shield-halved text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Риски и защита</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Риск подмены алгоритма (alg: none) и кражи
+                            токена из LocalStorage. Требуется строгая валидация подписи и короткий TTL.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer
+            class="relative z-10 w-full bg-white/90 backdrop-blur-sm border-t border-slate-100 py-4 px-16 flex justify-between items-center text-slate-400 text-xs font-semibold uppercase tracking-wider animate-fade-up mt-auto">
+            <p>Безопасность API и веб-сервисов</p>
+            <p>2026</p>
+        </footer>
+    </div>
+
+    <div class="slide-wrapper">
+
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Делегированная авторизация
+                </p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Протокол OAuth 2.0</h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 13</p>
+            </div>
+        </header>
+
+        <main class="relative z-10 flex-1 flex px-16 py-6 gap-12 items-center">
+            <div class="w-5/12 h-full flex flex-col justify-center animate-fade-up delay-100">
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-slate-200 flex flex-col relative overflow-hidden h-[90%]">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-full -mr-10 -mt-10 opacity-50">
+                    </div>
+                    <h3 class="font-header text-lg font-bold text-slate-700 mb-6 border-b pb-2">Authorization Code Flow
+                    </h3>
+
+                    <div class="flex-1 flex flex-col justify-center relative space-y-3">
+                        <div
+                            class="relative bg-white border border-slate-200 p-3 rounded-lg shadow-sm flex items-center z-10">
+                            <div
+                                class="w-6 h-6 bg-blue-800 text-white rounded-full flex items-center justify-center text-xs font-bold mr-3 flex-shrink-0">
+                                1</div>
+                            <p class="text-sm text-slate-700"><strong>User</strong> нажимает "Войти через..."</p>
+                        </div>
+                        <div
+                            class="relative bg-white border border-slate-200 p-3 rounded-lg shadow-sm flex items-center z-10">
+                            <div
+                                class="w-6 h-6 bg-blue-800 text-white rounded-full flex items-center justify-center text-xs font-bold mr-3 flex-shrink-0">
+                                2</div>
+                            <p class="text-sm text-slate-700"><strong>Client</strong> перенаправляет на Auth Server</p>
+                        </div>
+                        <div
+                            class="relative bg-white border border-slate-200 p-3 rounded-lg shadow-sm flex items-center z-10">
+                            <div
+                                class="w-6 h-6 bg-blue-800 text-white rounded-full flex items-center justify-center text-xs font-bold mr-3 flex-shrink-0">
+                                3</div>
+                            <p class="text-sm text-slate-700"><strong>Auth Server</strong> запрашивает согласие User</p>
+                        </div>
+                        <div
+                            class="relative bg-white border border-slate-200 p-3 rounded-lg shadow-sm flex items-center z-10">
+                            <div
+                                class="w-6 h-6 bg-blue-800 text-white rounded-full flex items-center justify-center text-xs font-bold mr-3 flex-shrink-0">
+                                4</div>
+                            <p class="text-sm text-slate-700">Возврат <strong>Auth Code</strong> клиенту</p>
+                        </div>
+                        <div
+                            class="relative bg-white border border-slate-200 p-3 rounded-lg shadow-sm flex items-center z-10">
+                            <div
+                                class="w-6 h-6 bg-blue-800 text-white rounded-full flex items-center justify-center text-xs font-bold mr-3 flex-shrink-0">
+                                5</div>
+                            <p class="text-sm text-slate-700">Обмен Code на <strong>Access Token</strong></p>
+                        </div>
+                        <div
+                            class="relative bg-blue-50 border border-blue-200 p-3 rounded-lg shadow-sm flex items-center z-10">
+                            <div
+                                class="w-6 h-6 bg-blue-800 text-white rounded-full flex items-center justify-center text-xs font-bold mr-3 flex-shrink-0">
+                                6</div>
+                            <p class="text-sm text-slate-800 font-semibold">Доступ к <strong>Resource API</strong> с
+                                токеном</p>
+                        </div>
+                        <div class="absolute left-[23px] top-4 bottom-8 w-0.5 bg-slate-200 z-0"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-7/12 flex flex-col justify-center space-y-10 pr-4">
+                <div class="border-l-4 border-blue-800 pl-6 py-2 animate-fade-up delay-200">
+                    <h3 class="text-2xl font-bold text-slate-800 font-header mb-3">Стандарт индустрии</h3>
+                    <p class="text-lg text-slate-600 leading-relaxed"><span class="font-bold text-blue-900">OAuth
+                            2.0</span> — протокол делегированной авторизации, позволяющий приложениям получать
+                        ограниченный доступ к аккаунту пользователя на другом сервисе.</p>
+                    <div class="mt-4">
+                        <a href="https://oauth.net/2/" target="_blank"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-full hover:bg-blue-100 hover:scale-105 transition-all shadow-sm">
+                            <i class="fas fa-external-link-alt"></i> Источник: OAuth 2.0 Specification
+                        </a>
+                    </div>
+                </div>
+
+                <div class="space-y-6 animate-fade-up delay-300">
+                    <div class="flex items-start">
+                        <div
+                            class="flex-shrink-0 mt-1 h-8 w-8 bg-blue-50 rounded-full flex items-center justify-center">
+                            <i class="fas fa-key text-blue-800"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-lg font-bold text-slate-800 mb-1">Без передачи пароля</p>
+                            <p class="text-slate-600 text-base">Главное преимущество: сторонний сервис (Client) никогда
+                                не видит и не хранит логин и пароль пользователя от основного сервиса.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div
+                            class="flex-shrink-0 mt-1 h-8 w-8 bg-blue-50 rounded-full flex items-center justify-center">
+                            <i class="fas fa-layer-group text-blue-800"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-lg font-bold text-slate-800 mb-1">Scope (Области видимости)</p>
+                            <p class="text-slate-600 text-base">Гибкое управление правами: можно разрешить только чтение
+                                профиля, но запретить доступ к личным сообщениям.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div
+                            class="flex-shrink-0 mt-1 h-8 w-8 bg-blue-50 rounded-full flex items-center justify-center">
+                            <i class="fas fa-shield-virus text-blue-800"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-lg font-bold text-slate-800 mb-1">Защита от перехвата (PKCE)</p>
+                            <p class="text-slate-600 text-base">Для мобильных и SPA приложений обязательно использование
+                                расширения PKCE (Proof Key for Code Exchange) для защиты от подмены кода.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer
+            class="relative z-10 w-full bg-white/90 backdrop-blur-sm border-t border-slate-100 py-4 px-16 flex justify-between items-center text-slate-400 text-xs font-semibold uppercase tracking-wider animate-fade-up mt-auto">
+            <p>Безопасность API и веб-сервисов</p>
+            <p>2026</p>
+        </footer>
+    </div>
+
+    <div class="slide-wrapper">
+
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Защита реализации</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Практика: Безопасный код на
+                    Java</h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 14</p>
+            </div>
+        </header>
+
+        <main class="relative z-10 flex-1 flex px-16 py-6 gap-8 items-stretch">
+            <div
+                class="w-1/2 flex flex-col bg-white/95 backdrop-blur-sm rounded-xl shadow-lg border border-blue-200 overflow-hidden animate-fade-up delay-100">
+                <div class="bg-blue-50 border-b border-blue-200 p-4 flex items-center justify-between">
+                    <h3 class="font-header text-lg font-bold text-blue-800 flex items-center gap-2">
+                        <i class="fas fa-exclamation-triangle text-blue-600"></i> Уязвимый код
+                    </h3>
+                    <span
+                        class="text-xs font-bold text-white bg-blue-600 uppercase tracking-wide px-3 py-1 rounded shadow-sm">Не
+                        использовать</span>
+                </div>
+                <div class="flex-1 p-6 flex flex-col">
+                    <p class="text-sm text-slate-600 mb-4 font-semibold">Пример SQL-инъекции через конкатенацию строк:
+                    </p>
+
+                    <div
+                        class="bg-slate-900 rounded-lg shadow-inner mb-4 flex-grow relative overflow-hidden flex items-center justify-center p-2 border border-slate-700">
+                        <img src="slide2.png" alt="Уязвимый код на Java" class="object-contain w-full h-full rounded">
+                    </div>
+
+                    <div class="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-500">
+                        <p class="text-sm text-blue-900 font-bold mb-1">Проблема:</p>
+                        <p class="text-xs text-blue-800 leading-snug">Ввод пользователя напрямую попадает в запрос. Если
+                            передать <code>' OR '1'='1</code>, злоумышленник получит доступ ко всей таблице или сможет
+                            удалить данные.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="w-1/2 flex flex-col bg-white/95 backdrop-blur-sm rounded-xl shadow-lg border border-green-200 overflow-hidden animate-fade-up delay-200">
+                <div class="bg-green-50 border-b border-green-200 p-4 flex items-center justify-between">
+                    <h3 class="font-header text-lg font-bold text-green-800 flex items-center gap-2">
+                        <i class="fas fa-shield-alt text-green-600"></i> Безопасный код
+                    </h3>
+                    <span
+                        class="text-xs font-bold text-white bg-green-600 uppercase tracking-wide px-3 py-1 rounded shadow-sm">Рекомендовано</span>
+                </div>
+                <div class="flex-1 p-6 flex flex-col">
+                    <p class="text-sm text-slate-600 mb-4 font-semibold">Использование Prepared Statements
+                        (параметризация):</p>
+
+                    <div
+                        class="bg-slate-900 rounded-lg shadow-inner mb-4 flex-grow relative overflow-hidden flex items-center justify-center p-2 border border-slate-700">
+                        <img src="slide1.png" alt="Безопасный код на Java" class="object-contain w-full h-full rounded">
+                    </div>
+
+                    <div class="bg-green-50 rounded-lg p-4 border-l-4 border-green-500">
+                        <p class="text-sm text-green-900 font-bold mb-1">Решение:</p>
+                        <p class="text-xs text-green-800 leading-snug">База данных воспринимает ввод как данные, а не
+                            как исполняемый код. Структура SQL-запроса фиксирована заранее и не может быть изменена.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer
+            class="relative z-10 w-full bg-white/90 backdrop-blur-sm border-t border-slate-100 py-4 px-16 flex justify-between items-center text-slate-400 text-xs font-semibold uppercase tracking-wider animate-fade-up mt-auto">
+            <p>Безопасность API и веб-сервисов</p>
+            <p>2026</p>
+        </footer>
+    </div>
+
+    <div class="slide-wrapper">
+        <div class="absolute inset-0 academic-grid z-0 pointer-events-none"></div>
+
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Архитектурная защита</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">API Gateway</h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 15</p>
+            </div>
+        </header>
+
+        <main class="relative z-10 flex-1 flex px-16 py-6 gap-12 items-center">
+            <div class="w-1/2 flex flex-col gap-8 pr-4">
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl shadow-sm border-l-4 border-blue-800 animate-fade-up delay-100">
+                    <p class="text-xl text-slate-700 font-semibold mb-2">Единая точка входа</p>
+                    <p class="text-lg text-slate-600 leading-relaxed"><span class="font-bold text-blue-900">API
+                            Gateway</span> выступает в роли «фасада» для всех клиентских запросов, скрывая сложность
+                        внутренней архитектуры микросервисов и централизуя управление безопасностью.</p>
+                </div>
+                <div class="flex flex-col gap-6 animate-fade-up delay-200">
+                    <div class="flex items-start">
+                        <div
+                            class="flex-shrink-0 h-12 w-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-800 mt-1 shadow-sm">
+                            <i class="fas fa-shield-alt text-xl"></i>
+                        </div>
+                        <div class="ml-5">
+                            <h3 class="text-xl font-bold text-slate-800 font-header">Безопасность и маршрутизация</h3>
+                            <p class="text-slate-600 mt-1 text-base">Берет на себя терминацию TLS/SSL, валидацию токенов
+                                и перенаправление запросов к нужным сервисам.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <div
+                            class="flex-shrink-0 h-12 w-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-800 mt-1 shadow-sm">
+                            <i class="fas fa-traffic-light text-xl"></i>
+                        </div>
+                        <div class="ml-5">
+                            <h3 class="text-xl font-bold text-slate-800 font-header">Контроль трафика</h3>
+                            <p class="text-slate-600 mt-1 text-base">Реализует политики Rate Limiting, квоты, аудит
+                                запросов и мониторинг аномалий в едином месте.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-1/2 flex items-center justify-center animate-fade-up delay-300">
+                <div class="w-full bg-white p-3 lg:p-4 rounded-2xl shadow-lg border border-slate-200 relative">
+                    <div
+                        class="w-full aspect-video bg-slate-50 rounded-xl overflow-hidden border border-slate-100 flex items-center justify-center relative">
+                        <img alt="Схема архитектуры API Gateway" class="object-contain w-full h-full p-2"
+                            src="slide3.png" />
+                        <div
+                            class="absolute bottom-3 right-3 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-md shadow-sm text-xs font-mono text-slate-500 border border-slate-200">
+                            Рис 4. Схема API Gateway</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer
+            class="relative z-10 w-full bg-white/90 backdrop-blur-sm border-t border-slate-100 py-4 px-16 flex justify-between items-center text-slate-400 text-xs font-semibold uppercase tracking-wider animate-fade-up mt-auto">
+            <p>Безопасность API и веб-сервисов</p>
+            <p>2026</p>
+        </footer>
+    </div>
+
+    <div class="slide-wrapper">
+        <div class="absolute bottom-0 right-0 w-1/3 h-full bg-slate-50 z-0"></div>
+        <div class="absolute top-20 right-20 w-64 h-64 border-2 border-slate-100 rounded-full opacity-50 z-0"></div>
+
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Транспортная безопасность</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Шифрование трафика
+                    (HTTPS/TLS)</h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 16</p>
+            </div>
+        </header>
+
+        <main class="relative z-10 flex-1 flex flex-col justify-center px-16 py-6">
+            <div class="grid grid-cols-2 gap-8 h-full items-center">
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-100">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-lock text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Обязательное условие</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">HTTPS является обязательным стандартом для
+                            любых API в production и staging окружениях, без исключений.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-200">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-user-secret text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Защита от перехвата (MitM)</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Шифрование предотвращает атаки типа
+                            Man-in-the-Middle, когда злоумышленник пытается прочитать или изменить данные в пути.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-300">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-key text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Конфиденциальность данных</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Гарантирует, что передаваемые токены доступа,
+                            пароли и чувствительная бизнес-информация останутся скрытыми от посторонних.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-400">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-shield-alt text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Современные стандарты</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Использование актуальных версий протоколов
+                            (TLS 1.2/1.3) и строгих наборов шифров (Cipher Suites) для максимальной стойкости.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer
+            class="relative z-10 w-full bg-white/90 backdrop-blur-sm border-t border-slate-100 py-4 px-16 flex justify-between items-center text-slate-400 text-xs font-semibold uppercase tracking-wider animate-fade-up mt-auto">
+            <p>Безопасность API и веб-сервисов</p>
+            <p>2026</p>
+        </footer>
+    </div>
+
+    <div class="slide-wrapper">
+        <div class="absolute bottom-0 right-0 w-1/3 h-full bg-slate-50 z-0"></div>
+        <div class="absolute top-20 right-20 w-64 h-64 border-2 border-slate-100 rounded-full opacity-50 z-0"></div>
+
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Архитектурный подход</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Концепция Zero Trust</h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 17</p>
+            </div>
+        </header>
+
+        <main class="relative z-10 flex-1 flex flex-col justify-center px-16 py-6">
+            <div class="grid grid-cols-2 gap-8 h-full items-center">
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-100">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-hand-paper text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Принцип «Никогда не доверяй»</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Фундаментальное правило: «Never trust, always
+                            verify». Отказ от концепции доверенного периметра.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-200">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-check-double text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Тотальная проверка</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Каждый запрос, независимо от источника
+                            (внешнего или внутреннего), должен проходить строгую аутентификацию и авторизацию.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-300">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-network-wired text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Внутренние угрозы</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Нельзя доверять трафику даже внутри
+                            корпоративной сети. Микросегментация предотвращает горизонтальное перемещение
+                            злоумышленника.</p>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/95 backdrop-blur-sm p-6 rounded-xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md flex items-start h-40 animate-fade-up delay-400">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-shield-alt text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Security by Design</h3>
+                        <p class="text-slate-600 leading-relaxed text-sm">Безопасность закладывается на этапе
+                            архитектурного проектирования, а не добавляется как надстройка к готовой системе.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer
+            class="relative z-10 w-full bg-white/90 backdrop-blur-sm border-t border-slate-100 py-4 px-16 flex justify-between items-center text-slate-400 text-xs font-semibold uppercase tracking-wider animate-fade-up mt-auto">
+            <p>Безопасность API и веб-сервисов</p>
+            <p>2026</p>
+        </footer>
+    </div>
+
+    <div class="slide-wrapper">
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Безопасность веб-сервисов</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Угрозы веб-сервисов</h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 18</p>
+            </div>
+        </header>
+        <main class="relative z-10 flex-1 flex flex-col justify-center px-16 py-6">
+            <div class="grid grid-cols-2 gap-8 h-full items-center">
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-100 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-globe text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Широкая поверхность атаки</h3>
+                        <p class="text-slate-600 text-sm">Веб-приложения работают в открытой сети, делая их мишенью
+                            номер один. Уязвимости в коде могут привести к компрометации сервера.</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-200 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-exclamation-triangle text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">OWASP Top 10 Web</h3>
+                        <p class="text-slate-600 text-sm">Классический стандарт безопасности, охватывающий инъекции,
+                            сломанную аутентификацию и криптографические сбои веб-сайтов.</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-300 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-file-code text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Уязвимости фронтенда</h3>
+                        <p class="text-slate-600 text-sm">Атаки, направленные на клиентов и браузер (XSS, CSRF),
+                            перехватывающие пользовательские сессии прямо в интерфейсе.</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-400 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-server text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Уязвимости бэкенда</h3>
+                        <p class="text-slate-600 text-sm">Атаки на бизнес-логику серверов (SSRF, Insecure
+                            Deserialization, SQLi), позволяющие удалённо исполнять код (RCE).</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="slide-wrapper">
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Атаки на клиентскую часть</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">XSS (Cross-Site Scripting)
+                </h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 19</p>
+            </div>
+        </header>
+        <main class="relative z-10 flex-1 flex flex-col justify-center px-16 py-6">
+            <div class="grid grid-cols-2 gap-8 h-full items-center">
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-100 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600 mr-5">
+                        <i class="fas fa-bug text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Внедрение скриптов</h3>
+                        <p class="text-slate-600 text-sm">Злоумышленник внедряет вредоносный JavaScript-код в
+                            веб-страницу, который исполняется в браузере ничего не подозревающей жертвы.</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-200 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-mask text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Цель атаки</h3>
+                        <p class="text-slate-600 text-sm">Кража cookies, session-токенов, изменение отображаемого
+                            контекста страницы (дефейс) или перенаправление на фишинговые сайты.</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-300 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-code text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Экранирование ввода</h3>
+                        <p class="text-slate-600 text-sm">Главный метод защиты — санитизация и экранирование всех
+                            пользовательских данных перед их выводом в HTML (HTML Entity Encoding).</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-400 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-shield-halved text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">CSP (Content Security Policy)</h3>
+                        <p class="text-slate-600 text-sm">Специальный HTTP-заголовок браузера, который строго указывает,
+                            откуда разрешено загружать и исполнять скрипты на странице.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="slide-wrapper">
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Уязвимости состояния</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">CSRF (Межсайтовая подделка)
+                </h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 20</p>
+            </div>
+        </header>
+        <main class="relative z-10 flex-1 flex flex-col justify-center px-16 py-6">
+            <div class="grid grid-cols-2 gap-8 h-full items-center">
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-100 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600 mr-5">
+                        <i class="fas fa-people-arrows text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Слепое доверие браузера</h3>
+                        <p class="text-slate-600 text-sm">Создание вредоносной ссылки, при переходе по которой браузер
+                            автоматически прикрепит cookies жертвы и выполнит нежелательное действие на целевом сайте
+                            (например, перевод денег).</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-200 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-key text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Anti-CSRF Токены</h3>
+                        <p class="text-slate-600 text-sm">Генерация уникального одноразового ключа (токена) для каждой
+                            формы. При отправке формы сервер проверяет совпадение токена сессии с присланным.</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-300 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-cookie-bite text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Флаг SameSite для Cookies</h3>
+                        <p class="text-slate-600 text-sm">Ограничивает отправку cookie, если запрос пришёл со стороннего
+                            домена (SameSite=Lax или Strict), тем самым пресекая атаку.</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-400 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-exchange-alt text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Переход на Stateless (JWT)</h3>
+                        <p class="text-slate-600 text-sm">Если приложение использует локальное хранилище и формат
+                            авторизации типа Bearer-токена в заголовках, оно автоматически защищено от классического
+                            CSRF.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="slide-wrapper">
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Харденинг веб-сервера</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Security Headers (Безопасные
+                    Заголовки)</h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 21</p>
+            </div>
+        </header>
+        <main class="relative z-10 flex-1 flex flex-col justify-center px-16 py-6">
+            <div class="grid grid-cols-2 gap-8 h-full items-center">
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-100 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-lock text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">HSTS</h3>
+                        <p class="text-slate-600 text-sm">Strict-Transport-Security заставляет браузер обращаться к
+                            сайту строго по безопасному протоколу HTTPS, предотвращая внедрения SSL-stripping.</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-200 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-object-group text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">X-Frame-Options</h3>
+                        <p class="text-slate-600 text-sm">Блокирует или ограничивает встраивание вашего сайта в iframe
+                            на других доменах, защищая от атак типа Clickjacking (Перехват кликов).</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-300 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-file-code text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">X-Content-Type-Options</h3>
+                        <p class="text-slate-600 text-sm">Значение "nosniff" запрещает браузеру "угадывать" MIME-тип
+                            файла, предотвращая загрузку вредоносных скриптов под видом картинок.</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-400 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-eye-slash text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Скрытие версии сервера</h3>
+                        <p class="text-slate-600 text-sm">Удаление заголовков Server (например, nginx/1.18.0) и
+                            X-Powered-By скрывает от хакеров используемые технологии и их версии.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="slide-wrapper">
+        <div class="absolute top-0 left-0 w-full h-3 bg-blue-800 z-20"></div>
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Защита на уровне
+                    инфраструктуры</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Защита от DDoS и WAF</h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 22</p>
+            </div>
+        </header>
+        <main class="relative z-10 flex-1 flex flex-col justify-center px-16 py-6">
+            <div class="grid grid-cols-2 gap-8 h-full items-center">
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-100 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-network-wired text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Облачные провайдеры (CDN)</h3>
+                        <p class="text-slate-600 text-sm">Сервисы вроде Cloudflare способны фильтровать мусорный трафик
+                            на периферии сети, до того как он достигнет основного сервера.</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-200 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-fire-extinguisher text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Rate Limiting и Капчи</h3>
+                        <p class="text-slate-600 text-sm">Ограничение числа запросов с одного IP. При подозрительной
+                            активности — автоматический показ "Solve CAPTCHA".</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-300 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-filter text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Web Application Firewall (WAF)
+                        </h3>
+                        <p class="text-slate-600 text-sm">Умный сетевой экран, анализирующий структуру GET/POST запросов
+                            и фильтрующий известные сигнатуры (например, кавычки SQLi или теги скриптов).</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-400 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-server text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Автоматическое масштабирование
+                        </h3>
+                        <p class="text-slate-600 text-sm">Архитектура должна уметь динамически добавлять ресурсы
+                            серверов (AWS Auto Scaling) в момент скачков нагрузки от легитимных или вредоносных
+                            пользователей.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="slide-wrapper">
+        <div class="absolute top-0 left-0 w-full h-3 bg-blue-800 z-20"></div>
+        <header class="relative z-10 px-16 pt-12 pb-4 flex justify-between items-end animate-fade-up">
+            <div>
+                <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Финальный рубеж</p>
+                <h2 class="font-header text-4xl lg:text-5xl font-extrabold text-slate-900">Мониторинг и Аудит логов</h2>
+            </div>
+            <div class="pb-2">
+                <p class="text-sm font-semibold text-slate-500">Слайд 23</p>
+            </div>
+        </header>
+        <main class="relative z-10 flex-1 flex flex-col justify-center px-16 py-6">
+            <div class="grid grid-cols-2 gap-8 h-full items-center">
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-100 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-clipboard-list text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Сбор событий</h3>
+                        <p class="text-slate-600 text-sm">Логирование каждой попытки входа, изменений прав доступа и
+                            любых подозрительных 400/500 ошибок от серверов.</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-200 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-brain text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">SIEM Системы</h3>
+                        <p class="text-slate-600 text-sm">Анализ собранных логов в реальном времени (например, Elastic
+                            Stack, Splunk) для выявления аномального поведения (Anomaly Detection).</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-300 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-bell text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Алерты (Оповещения)</h3>
+                        <p class="text-slate-600 text-sm">Настройка критичных уведомлений. Если с одного IP идёт 10 000
+                            неверных паролей в минуту, команда должна получить алерт моментально.</p>
+                    </div>
+                </div>
+                <div class="bg-white/95 p-6 rounded-xl animate-fade-up delay-400 flex items-start">
+                    <div
+                        class="flex-shrink-0 w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-800 mr-5">
+                        <i class="fas fa-box-open text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-header text-xl font-bold text-slate-800 mb-2">Проверка зависимостей</h3>
+                        <p class="text-slate-600 text-sm">Регулярный сканинг библиотек и фреймворков на известные
+                            уязвимости CVE (например, утилиты Dependabot или Snyk).</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+
+
+
+    <div class="fixed bottom-6 right-6 flex gap-4 z-50">
+        <button onclick="prevSlide()" aria-label="Предыдущий слайд"
+            class="bg-blue-800/80 hover:bg-blue-900 text-white w-12 h-12 rounded-full flex items-center justify-center backdrop-blur-sm transition-all shadow-lg"><i
+                class="fas fa-chevron-left"></i></button>
+        <button onclick="nextSlide()" aria-label="Следующий слайд"
+            class="bg-blue-800/80 hover:bg-blue-900 text-white w-12 h-12 rounded-full flex items-center justify-center backdrop-blur-sm transition-all shadow-lg"><i
+                class="fas fa-chevron-right"></i></button>
+    </div>
+
+    <!-- Speaker Mode Overlay (press S to open) -->
+    <div id="speaker-overlay">
+        <div class="speaker-header">
+            <h2>🎤 Режим спикера</h2>
+            <div style="display:flex;align-items:center;gap:1rem">
+                <div id="speaker-timer">00:00</div>
+                <button class="speaker-btn" onclick="toggleSpeaker()">✕ Закрыть (S)</button>
+            </div>
+        </div>
+        <div class="speaker-slides">
+            <div>
+                <div class="speaker-slide-label">📍 Текущий слайд</div>
+                <div class="speaker-slide-title" id="speaker-current-title">—</div>
+                <div class="speaker-slide-subtitle" id="speaker-current-sub">—</div>
+            </div>
+            <div>
+                <div class="speaker-slide-label">⏭ Следующий слайд</div>
+                <div class="speaker-slide-title" id="speaker-next-title">—</div>
+                <div class="speaker-slide-subtitle" id="speaker-next-sub">—</div>
+            </div>
+        </div>
+        <div>
+            <div class="speaker-slide-label" style="margin-bottom:0.75rem">📝 Заметки</div>
+            <div class="speaker-notes" id="speaker-notes">Заметки для текущего слайда отсутствуют.</div>
+        </div>
+    </div>
+
+
+    <script>
+        // ============================================================
+        // SLIDE ENGINE  (объявляем переменные глобально)
+        // ============================================================
+        let currentSlide = 0;
+        let totalSlides = 0;
+        let slides = [];
+        let isTransitioning = false; // Блокируем накопление очереди переходов
+
+        function updateUI() {
+            const bar = document.getElementById('progress-bar');
+            const counter = document.getElementById('slide-counter');
+            if (bar && totalSlides > 1) bar.style.width = (currentSlide / (totalSlides - 1) * 100) + '%';
+            if (counter) counter.textContent = (currentSlide + 1) + ' / ' + totalSlides;
+            updateSpeakerUI();
+        }
+
+        function showSlide(index) {
+            if (totalSlides === 0) return;
+            if (isTransitioning) return; // Ждём завершения текущего перехода
+            isTransitioning = true;
+
+            if (index >= totalSlides) currentSlide = 0;
+            else if (index < 0) currentSlide = totalSlides - 1;
+            else currentSlide = index;
+
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active-slide', 'slide-prev', 'slide-next');
+                if (i === currentSlide) slide.classList.add('active-slide');
+                else if (i < currentSlide) slide.classList.add('slide-prev');
+                else slide.classList.add('slide-next');
+            });
+            updateUI();
+
+            // Разблокируем через 0.45s (чуть больше CSS transition 0.42s)
+            setTimeout(() => { isTransitioning = false; }, 450);
+        }
+
+        function nextSlide() { showSlide(currentSlide + 1); }
+        function prevSlide() { showSlide(currentSlide - 1); }
+
+        // ============================================================
+        // KEYBOARD — регистрируем СРАЗУ, независимо от load
+        // ============================================================
+        document.addEventListener('keydown', function (e) {
+            const tag = document.activeElement ? document.activeElement.tagName : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+            // Speaker mode
+            if (e.key === 's' || e.key === 'S') { toggleSpeaker(); return; }
+
+            // Color presets (Ctrl+1..6)
+            if (e.ctrlKey) {
+                const presetMap = {
+                    '1': [0, 'hsl(189,100%,50%)', 'rgba(0,255,255,0.2)', '#ffffff'],
+                    '2': [1, 'hsl(50,100%,50%)', 'rgba(255,255,0,0.2)', '#ffffff'],
+                    '3': [2, 'hsl(0,100%,50%)', 'rgba(255,0,0,0.2)', '#ffffff'],
+                    '4': [4, 'hsl(300,100%,50%)', 'rgba(255,0,255,0.2)', '#ffffff'],
+                    '5': [6, 'hsl(240,100%,70%)', 'rgba(100,100,255,0.2)', '#ffffff'],
+                };
+                if (presetMap[e.key]) {
+                    e.preventDefault();
+                    const [idx, c1, c2, c3] = presetMap[e.key];
+                    applyColorPreset(idx, c1, c2, c3);
+                } else if (e.key === '6') {
+                    e.preventDefault();
+                    startRainbowCycle();
+                }
+                return;
+            }
+
+            // Navigation
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+        });
+
+        // ============================================================
+        // COLOR PRESETS
+        // ============================================================
+        const colorPresets = [
+            { c1: 'hsl(189,100%,50%)', c2: 'rgba(0,255,255,0.2)', c3: '#ffffff' }, // 0 Cyan
+            { c1: 'hsl(50,100%,50%)', c2: 'rgba(255,255,0,0.2)', c3: '#ffffff' }, // 1 Yellow
+            { c1: 'hsl(0,100%,50%)', c2: 'rgba(255,0,0,0.2)', c3: '#ffffff' }, // 2 Red
+            { c1: 'hsl(120,100%,50%)', c2: 'rgba(0,255,0,0.2)', c3: '#ffffff' }, // 3 Green
+            { c1: 'hsl(300,100%,50%)', c2: 'rgba(255,0,255,0.2)', c3: '#ffffff' }, // 4 Magenta
+            { c1: 'hsl(30,100%,50%)', c2: 'rgba(255,150,0,0.2)', c3: '#ffffff' }, // 5 Orange
+            { c1: 'hsl(240,100%,70%)', c2: 'rgba(100,100,255,0.2)', c3: '#ffffff' }, // 6 Blue
+        ];
+        let currentColorIndex = 0;
+        let rainbowInterval = null;
+
+        function applyColorPreset(idx, c1, c2, c3) {
+            const root = document.documentElement;
+            if (idx !== undefined && !c1) {
+                // called with just index
+                const p = colorPresets[idx % colorPresets.length];
+                c1 = p.c1; c2 = p.c2; c3 = p.c3;
+                currentColorIndex = idx % colorPresets.length;
+            }
+            root.style.setProperty('--glow-c1', c1);
+            root.style.setProperty('--glow-c2', c2);
+            root.style.setProperty('--glow-c3', c3);
+            const btn = document.getElementById('mobile-color-button');
+            if (btn) btn.style.background = c1;
+        }
+
+        function cycleColor() {
+            currentColorIndex = (currentColorIndex + 1) % colorPresets.length;
+            const p = colorPresets[currentColorIndex];
+            applyColorPreset(currentColorIndex, p.c1, p.c2, p.c3);
+        }
+
+        function startRainbowCycle() {
+            if (rainbowInterval) { clearInterval(rainbowInterval); rainbowInterval = null; return; }
+            rainbowInterval = setInterval(cycleColor, 1200);
+        }
+
+        // ============================================================
+        // SWIPE
+        // ============================================================
+        let touchStartX = 0, touchStartY = 0;
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].clientX;
+            touchStartY = e.changedTouches[0].clientY;
+        }, { passive: true });
+        document.addEventListener('touchend', e => {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+                if (dx < 0) nextSlide(); else prevSlide();
+            }
+        }, { passive: true });
+
+        // ============================================================
+        // SPEAKER MODE
+        // ============================================================
+        let speakerOpen = false;
+        let speakerTimerInterval = null;
+        let speakerSeconds = 0;
+        let slideData = [];
+
+        function updateSpeakerUI() {
+            if (!speakerOpen) return;
+            const cur = slideData[currentSlide] || { title: '—', sub: '—', notes: '' };
+            const nxt = slideData[currentSlide + 1] || { title: '— Конец презентации —', sub: '' };
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || '—'; };
+            setTxt('speaker-current-title', cur.title);
+            setTxt('speaker-current-sub', cur.sub);
+            setTxt('speaker-next-title', nxt.title);
+            setTxt('speaker-next-sub', nxt.sub);
+            setTxt('speaker-notes', cur.notes || 'Заметки для этого слайда отсутствуют.');
+        }
+
+        function formatTime(s) {
+            return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+        }
+
+        function toggleSpeaker() {
+            speakerOpen = !speakerOpen;
+            const overlay = document.getElementById('speaker-overlay');
+            if (overlay) overlay.classList.toggle('open', speakerOpen);
+            if (speakerOpen) {
+                updateSpeakerUI();
+                if (!speakerTimerInterval) {
+                    speakerTimerInterval = setInterval(() => {
+                        speakerSeconds++;
+                        const el = document.getElementById('speaker-timer');
+                        if (el) el.textContent = formatTime(speakerSeconds);
+                    }, 1000);
+                }
+            }
+        }
+
+        // ============================================================
+        // WINDOW LOAD — инициализация после полной загрузки DOM
+        // ============================================================
+        window.addEventListener('load', () => {
+            // 1. Скрываем loader
+            setTimeout(() => {
+                const loader = document.getElementById('loader-overlay');
+                if (loader) { loader.style.opacity = '0'; loader.style.visibility = 'hidden'; }
+            }, 600);
+
+            // 2. Инициализируем систему слайдов
+            slides = Array.from(document.querySelectorAll('.slide-wrapper'));
+            totalSlides = slides.length;
+
+            // 3. Собираем метаданные слайдов для режима спикера
+            slideData = slides.map(s => {
+                const h2 = s.querySelector('h2, h1');
+                const sub = s.querySelector('header p');
+                return {
+                    title: h2 ? h2.textContent.trim() : '—',
+                    sub: sub ? sub.textContent.trim().slice(0, 120) : '—',
+                    notes: s.dataset.notes || ''
+                };
+            });
+
+            // 4. Обновляем счётчик
+            const counter = document.getElementById('slide-counter');
+            if (counter) counter.textContent = '1 / ' + totalSlides;
+
+            // 5. Рандомизируем задержки свечения
+            ['.bg-white\\/95', '.bg-white\\/90', '.bg-white', '.bg-blue-50\\/80',
+                '.bg-slate-900', '.bg-slate-50', '.bg-green-50', '.bg-blue-50',
+                '.from-white', '.bg-slate-900\\/90', '.bg-slate-800\\/80', '.bg-slate-900\\/80',
+                '.glass-card'
+            ].forEach(sel => {
+                document.querySelectorAll(sel).forEach(el => {
+                    el.style.setProperty('--glow-delay', (Math.random() * -12).toFixed(2) + 's');
+                });
+            });
+
+            // 6. Инициализируем первый слайд
+            showSlide(0);
+
+            // 7. Кнопка мобильного цвета
+            const mobileBtn = document.getElementById('mobile-color-button');
+            if (mobileBtn) mobileBtn.addEventListener('click', () => {
+                if (rainbowInterval) { clearInterval(rainbowInterval); rainbowInterval = null; }
+                cycleColor();
+            });
+
+            // 8. Запускаем canvas
+            initCyberNodes();
+        });
+
+        // ============================================================
+        // CYBER NODES CANVAS (Parallax + Mouse Interaction + Trail)
+        // ============================================================
+        function initCyberNodes() {
+            const canvas = document.getElementById('cyber-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            let W = 1, H = 1, nodes = [], trailParticles = [];
+            const NODE_COUNT = 45;
+            const MAX_DIST = 180;
+            const MOUSE_RADIUS = 150;
+
+            // Мышь
+            let mouse = { x: -1000, y: -1000, vx: 0, vy: 0 };
+            window.addEventListener('mousemove', e => {
+                mouse.vx = e.clientX - mouse.x;
+                mouse.vy = e.clientY - mouse.y;
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+            });
+            window.addEventListener('mouseout', () => { mouse.x = -1000; mouse.y = -1000; });
+
+            // Парсим hsl/rgb строку в [r,g,b]
+            function parseColor(cssStr) {
+                try {
+                    const tmp = document.createElement('div');
+                    tmp.style.color = cssStr;
+                    document.body.appendChild(tmp);
+                    const computed = getComputedStyle(tmp).color; // 'rgb(r,g,b)'
+                    document.body.removeChild(tmp);
+                    const m = computed.match(/(\d+),\s*(\d+),\s*(\d+)/);
+                    return m ? [+m[1], +m[2], +m[3]] : [59, 130, 246];
+                } catch { return [59, 130, 246]; }
+            }
+
+            let currentRGB = [59, 130, 246];
+            let targetRGB = [59, 130, 246];
+            let lerpT = 1;
+
+            // Следим за обновлением CSS-переменной --glow-c1
+            function refreshColor() {
+                const raw = getComputedStyle(document.documentElement).getPropertyValue('--glow-c1').trim();
+                if (raw) {
+                    targetRGB = parseColor(raw);
+                    lerpT = 0;
+                }
+            }
+            setInterval(refreshColor, 200);
+            refreshColor();
+
+            function lerpChannel(a, b, t) { return Math.round(a + (b - a) * t); }
+
+            function resize() {
+                const cont = canvas.parentElement && canvas.parentElement.parentElement;
+                W = canvas.width = cont ? cont.offsetWidth : window.innerWidth;
+                H = canvas.height = cont ? cont.offsetHeight : window.innerHeight;
+            }
+
+            // Узлы с Z-глубиной
+            function makeNode() {
+                const z = 0.2 + Math.random() * 0.8;
+                return {
+                    x: Math.random() * W,
+                    y: Math.random() * H,
+                    z: z,
+                    vx: (Math.random() - 0.5) * 0.8 * z,
+                    vy: (Math.random() - 0.5) * 0.8 * z,
+                    baseR: (3.0 + Math.random() * 3) * z,
+                    ph: Math.random() * Math.PI * 2,
+                };
+            }
+
+            function initNodes() {
+                nodes = Array.from({ length: NODE_COUNT }, makeNode);
+                trailParticles = [];
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+                const t = performance.now() / 1000;
+
+                // Цветовой переход
+                if (lerpT < 1) lerpT = Math.min(1, lerpT + 0.025);
+                const r = lerpChannel(currentRGB[0], targetRGB[0], lerpT);
+                const g = lerpChannel(currentRGB[1], targetRGB[1], lerpT);
+                const b = lerpChannel(currentRGB[2], targetRGB[2], lerpT);
+                if (lerpT >= 1) currentRGB = [r, g, b];
+                const rgb = `${r},${g},${b}`;
+
+                // --- Шлейф за курсором ---
+                if (mouse.x > 0 && mouse.y > 0 && (Math.abs(mouse.vx) > 1 || Math.abs(mouse.vy) > 1)) {
+                    trailParticles.push({
+                        x: mouse.x, y: mouse.y,
+                        vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2,
+                        life: 1
+                    });
+                }
+
+                for (let i = trailParticles.length - 1; i >= 0; i--) {
+                    let p = trailParticles[i];
+                    p.x += p.vx; p.y += p.vy;
+                    p.life -= 0.02;
+                    if (p.life <= 0) {
+                        trailParticles.splice(i, 1);
+                        continue;
+                    }
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 5 * p.life, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${rgb},${p.life * 0.8})`;
+                    ctx.fill();
+                }
+
+                // --- Рёбра сети ---
+                for (let i = 0; i < nodes.length; i++) {
+                    for (let j = i + 1; j < nodes.length; j++) {
+                        const dx = nodes[i].x - nodes[j].x;
+                        const dy = nodes[i].y - nodes[j].y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        const zDiff = Math.abs(nodes[i].z - nodes[j].z);
+
+                        // Соединяем только узлы на похожей глубине
+                        if (dist < MAX_DIST && zDiff < 0.3) {
+                            const alpha = (1 - dist / MAX_DIST) * (0.25 - zDiff);
+                            ctx.beginPath();
+                            ctx.moveTo(nodes[i].x, nodes[i].y);
+                            ctx.lineTo(nodes[j].x, nodes[j].y);
+                            ctx.strokeStyle = `rgba(${rgb},${Math.min(1, Math.max(0, alpha) * 1.5)})`;
+                            ctx.lineWidth = 1.8 * ((nodes[i].z + nodes[j].z) / 2);
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                // --- Узлы и интерактивность ---
+                nodes.forEach(n => {
+                    // Реакция на мышь (отталкивание)
+                    const mdx = n.x - mouse.x;
+                    const mdy = n.y - mouse.y;
+                    const mDist = Math.sqrt(mdx * mdx + mdy * mdy);
+
+                    if (mDist < MOUSE_RADIUS && mDist > 0) {
+                        const force = (MOUSE_RADIUS - mDist) / MOUSE_RADIUS;
+                        n.vx += (mdx / mDist) * force * 0.2 * n.z;
+                        n.vy += (mdy / mDist) * force * 0.2 * n.z;
+                    }
+
+                    // Трение (возврат к норм. скорости)
+                    n.vx *= 0.98; n.vy *= 0.98;
+
+                    // Минимальное базовое движение
+                    if (Math.abs(n.vx) < 0.1) n.vx += (Math.random() - 0.5) * 0.05;
+                    if (Math.abs(n.vy) < 0.1) n.vy += (Math.random() - 0.5) * 0.05;
+
+                    n.x += n.vx;
+                    n.y += n.vy;
+
+                    const pulse = 0.5 + 0.5 * Math.sin(t * 1.5 * n.z + n.ph);
+                    const drawR = n.baseR + pulse * 2.5 * n.z;
+
+                    // Ореол
+                    const glowRadius = drawR * 6;
+                    const glow = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, glowRadius);
+                    glow.addColorStop(0, `rgba(${rgb},${0.85 * pulse * Math.max(0.4, n.z)})`);
+                    glow.addColorStop(1, `rgba(${rgb},0)`);
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, glowRadius, 0, Math.PI * 2);
+                    ctx.fillStyle = glow;
+                    ctx.fill();
+
+                    // Ядро
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, drawR, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${rgb},${Math.min(1, (0.8 + 0.5 * pulse) * Math.max(0.5, n.z))})`;
+                    ctx.fill();
+
+                    // Бесконечный экран
+                    if (n.x < -50) n.x = W + 50; if (n.x > W + 50) n.x = -50;
+                    if (n.y < -50) n.y = H + 50; if (n.y > H + 50) n.y = -50;
+                });
+
+                requestAnimationFrame(draw);
+            }
+
+            resize();
+            initNodes();
+            draw();
+            window.addEventListener('resize', () => { resize(); initNodes(); });
+        }
+
+    </script>
+
+
+
+
+
+
+
+</body>
+
+</html>
